@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>I'm Done with 2nd Guessing — Diagnostic</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #162033;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: rgba(255,255,255,0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+    .app {
+      max-width: 640px;
+      margin: 0 auto 48px;
+    }
+    .brand {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      line-height: 1.2;
+    }
+    .sub {
+      color: var(--muted);
+      margin: 0 0 16px;
+      font-size: 15px;
+    }
+    .progress-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .bar {
+      height: 8px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar > div {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.25s ease;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    }
+    .step-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--bg);
+      background: var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h2 {
+      margin: 0 0 6px;
+      font-size: 21px;
+    }
+    .hook {
+      color: var(--muted);
+      font-style: italic;
+      margin: 0 0 14px;
+    }
+    .prompt {
+      background: var(--card-2);
+      border-left: 3px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 12px 0 6px;
+      font-weight: 600;
+    }
+    textarea, input[type="text"] {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 15px;
+      font-family: inherit;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .rating-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .rate-btn {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .rate-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.18);
+      color: #fff;
+    }
+    .micro {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      font-size: 13px;
+      color: #dcfce7;
+    }
+    .nav {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    button.primary, button.secondary, a.cta {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #062033;
+    }
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    .tier-leak { background: rgba(239,68,68,0.2); color: #fecaca; border: 1px solid var(--danger); }
+    .tier-mid { background: rgba(245,158,11,0.2); color: #fde68a; border: 1px solid var(--warn); }
+    .tier-steady { background: rgba(34,197,94,0.2); color: #bbf7d0; border: 1px solid var(--accent-2); }
+    .summary-box {
+      white-space: pre-wrap;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 12px 0;
+    }
+    .cta-stack {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .cta-main { background: var(--accent-2); color: #052e16; }
+    .cta-alt { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid var(--accent);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+    @media print {
+      .nav, .cta-stack, .progress-wrap, .toast { display: none; }
+      body { background: #fff; color: #000; }
+      .card, .summary-box { background: #fff; color: #000; border-color: #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="brand">Lee Clark Academy • Connect-Ed</div>
+    <h1>I'm Done with 2nd Guessing</h1>
+    <p class="sub">Five-step mobile self-audit to spot where your execution leaks and lock in your next micro-move.</p>
+
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="progressLabel">Step 1 of 5</span>
+        <span id="scorePreview">Score: 0 / 15</span>
+      </div>
+      <div class="bar"><div id="progressBar"></div></div>
+    </div>
+
+    <div class="card" id="stage"></div>
+    <div class="toast" id="toast">Copied to clipboard</div>
+  </div>
+
+  <script>
+    const BOOKING_URL = "https://example.com/book";
+    const FIVE_STEPS_URL = "https://example.com/five-steps";
+
+    const STEPS = [
+      {
+        id: "step1",
+        title: "Step 1: Put on Your Own Oxygen Mask First",
+        hook: "You cannot lead others when you can't breathe. How well are you looking after yourself?",
+        prompt: "Look at your typical week. When you say 'I just didn't have the time or energy,' what were you actually feeling?",
+        fillLabel: "When I run out of time or energy, I usually end up feeling ___ instead of ___",
+        micro: "Immediate Micro-Move: Pick one thing on that first line that does not move your real work forward and cut or shrink it today."
+      },
+      {
+        id: "step2",
+        title: "Step 2: The Story You Lead With",
+        hook: "The story you tell yourself shapes what you put up with—and where you hold back.",
+        prompt: "When something goes wrong, what story do you tell yourself so you do not have to say what you really think or step up?",
+        fillLabel: "When things get tough or awkward, I tell myself ___ because it lets me avoid ___",
+        micro: "Immediate Micro-Move: Pick one story from this week and replace it with one plain action you can take next."
+      },
+      {
+        id: "step3",
+        title: "Step 3: Reset Your Thermostat",
+        hook: "You do not rise to your plans; you fall back to the standards you let slide.",
+        prompt: "Where have you been letting a standard slip, and what excuse keeps it low?",
+        fillLabel: "I have been letting ___ slip, and I tell myself ___ to keep it that way",
+        micro: "Immediate Micro-Move: Pick one standard you let drop this past month and set one clear line you will not cross today."
+      },
+      {
+        id: "step4",
+        title: "Step 4: Qualify Your Purpose",
+        hook: "Without a clear filter for what really matters, busy noise pulls you off the work that counts.",
+        prompt: "When a busy week hits, what 'good' task or side offer pulls you away—and what does it cost you?",
+        fillLabel: "When things get busy, I get pulled into ___ and I end up ___",
+        micro: "Immediate Micro-Move: Write your main goal in two plain sentences and use it to choose your purpose for next week."
+      },
+      {
+        id: "step5",
+        title: "Step 5: H.A.L.T.",
+        hook: "Hungry, Angry, Lonely, Tired — underlying states that catch you off guard and trigger poor responses.",
+        prompt: "Which one (H, A, L, or T) usually hits right before you snap, quit, or slip back into an old habit?",
+        fillLabel: "When I get ___, I usually end up ___ instead of taking a quick reset",
+        micro: "Immediate Micro-Move: Lock in your #1 trigger and one 5-minute reset you will take the next time it shows up."
+      }
+    ];
+
+    const STORAGE_KEY = "tfs_diagnostic_v1";
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
+      index: 0,
+      answers: {},
+      ratings: {}
+    };
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function totalScore() {
+      return STEPS.reduce((sum, s) => sum + (state.ratings[s.id] || 0), 0);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function getTier(score) {
+      if (score <= 7) {
+        return {
+          cls: "tier-leak",
+          name: "High Energy Leak (Reactive Mode)",
+          desc: "You are mostly putting out fires, going along to get along, and carrying quiet tension."
+        };
+      }
+      if (score <= 11) {
+        return {
+          cls: "tier-mid",
+          name: "In-Between Zone (Hit-and-Miss Follow-Through)",
+          desc: "You have good instincts and strong moments, but old stories or sliding standards pull you off track under pressure."
+        };
+      }
+      return {
+        cls: "tier-steady",
+        name: "Steady & Intentional (Locked-In Mode)",
+        desc: "You keep a steady pace, set clear limits, and know what matters most."
+      };
+    }
+
+    function buildSummary() {
+      const score = totalScore();
+      const tier = getTier(score);
+      const lowest = [...STEPS].sort((a, b) => (state.ratings[a.id] || 0) - (state.ratings[b.id] || 0))[0];
+      const lines = [
+        "THE FIVE STEPS — DIAGNOSTIC SUMMARY",
+        `Score: ${score} / 15 — ${tier.name}`,
+        `Primary Focus Area: ${lowest.title}`,
+        ""
+      ];
+      STEPS.forEach((s) => {
+        lines.push(`${s.title} (${state.ratings[s.id] || 0}/3)`);
+        lines.push(`Response: ${(state.answers[s.id] || "(not filled)").trim()}`);
+        lines.push("");
+      });
+      return lines.join("\n");
+    }
+
+    function render() {
+      const stage = document.getElementById("stage");
+      const score = totalScore();
+      document.getElementById("scorePreview").textContent = `Score: ${score} / 15`;
+
+      if (state.index < STEPS.length) {
+        const s = STEPS[state.index];
+        const rating = state.ratings[s.id] || 0;
+        const answer = state.answers[s.id] || "";
+        document.getElementById("progressLabel").textContent = `Step ${state.index + 1} of 5`;
+        document.getElementById("progressBar").style.width = `${((state.index + 1) / 5) * 100}%`;
+
+        stage.innerHTML = `
+          <div class="step-tag">Step ${state.index + 1} of 5</div>
+          <h2>${s.title}</h2>
+          <p class="hook">${s.hook}</p>
+          <div class="prompt">${s.prompt}</div>
+
+          <label for="ans">${s.fillLabel}</label>
+          <textarea id="ans" placeholder="Write your honest fill-in-the-blank answer...">${answer}</textarea>
+
+          <label>Quick Self-Rating (for your tier readout)</label>
+          <div class="rating-row">
+            ${[1, 2, 3].map(n => `
+              <button type="button" class="rate-btn ${rating === n ? "active" : ""}" data-r="${n}">
+                ${n === 1 ? "1 • Leak" : n === 2 ? "2 • Slipping" : "3 • Solid"}
+              </button>
+            `).join("")}
+          </div>
+
+          <div class="micro">${s.micro}</div>
+
+          <div class="nav">
+            ${state.index > 0 ? `<button type="button" class="secondary" id="prevBtn">Back</button>` : ""}
+            <button type="button" class="primary" id="nextBtn">${state.index === STEPS.length - 1 ? "See My Result" : "Next Step"}</button>
+          </div>
+        `;
+
+        const ansEl = document.getElementById("ans");
+        ansEl.addEventListener("input", () => {
+          state.answers[s.id] = ansEl.value;
+          save();
+        });
+
+        stage.querySelectorAll(".rate-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.ratings[s.id] = Number(btn.dataset.r);
+            save();
+            render();
+          });
+        });
+
+        const prevBtn = document.getElementById("prevBtn");
+        if (prevBtn) prevBtn.addEventListener("click", () => { state.index--; save(); render(); });
+
+        document.getElementById("nextBtn").addEventListener("click", () => {
+          if (!state.ratings[s.id]) {
+            state.ratings[s.id] = 2;
+          }
+          state.index++;
+          save();
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      } else {
+        const tier = getTier(score);
+        const lowest = [...STEPS].sort((a, b) => (state.ratings[a.id] || 0) - (state.ratings[b.id] || 0))[0];
+        document.getElementById("progressLabel").textContent = "Complete";
+        document.getElementById("progressBar").style.width = "100%";
+
+        stage.innerHTML = `
+          <div class="badge ${tier.cls}">${tier.name}</div>
+          <h2>Score: ${score} / 15</h2>
+          <p class="sub">${tier.desc}</p>
+          <div class="prompt"><strong>Biggest Leverage Step:</strong> ${lowest.title}<br>${lowest.micro}</div>
+          <div class="summary-box" id="summaryText">${buildSummary()}</div>
+          <div class="nav">
+            <button type="button" class="secondary" id="editBtn">Edit Steps</button>
+            <button type="button" class="primary" id="copyBtn">Copy Summary</button>
+          </div>
+          <div class="cta-stack">
+            <a class="cta cta-main" href="${BOOKING_URL}" target="_blank" rel="noopener">Book a Conversation</a>
+            <a class="cta cta-alt" href="${FIVE_STEPS_URL}" target="_blank" rel="noopener">Explore The Five Steps</a>
+            <button type="button" class="secondary" id="printBtn">Print / Save as PDF</button>
+            <button type="button" class="secondary" id="resetBtn">Reset Diagnostic</button>
+          </div>
+        `;
+
+        document.getElementById("editBtn").addEventListener("click", () => { state.index = 0; save(); render(); });
+        document.getElementById("copyBtn").addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(buildSummary());
+            showToast("Summary copied");
+          } catch {
+            showToast("Select text above to copy");
+          }
+        });
+        document.getElementById("printBtn").addEventListener("click", () => window.print());
+        document.getElementById("resetBtn").addEventListener("click", () => {
+          localStorage.removeItem(STORAGE_KEY);
+          state = { index: 0, answers: {}, ratings: {} };
+          render();
+        });
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
