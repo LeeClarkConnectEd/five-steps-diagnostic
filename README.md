@@ -3,7 +3,7 @@
 Interactive diagnostic companion for **The Five Steps** leadership curriculum (part of **Total System Integration** by **Lee Clark | Connect-Ed**).
 
 ## Files in This Repository
-- `!DOCTYPE htmlDIAGNOSTIC1.txt` — Diagnostic web/app source (rename to `index.html` for GitHub Pages hosting).
+- `index.html` — Interactive diagnostic web app.
 
 ## Companion Resources
 - **Phone / PDF Companion (Canva):** https://canva.link/du3rf4sjdq1xo6z
